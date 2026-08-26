@@ -298,6 +298,24 @@ def test_downloading_a_refused_file_explains_why(client: TestClient, worker: Fil
     assert "drm_protected" in response.json()["detail"]
 
 
+def test_the_root_path_redirects_to_the_ui(client: TestClient) -> None:
+    """The UI is mounted at /ui, and `/` is the first thing anyone types.
+
+    Left unanswered it returned 404, which is how someone with the app running in front of
+    them ends up reading the source to find the URL.
+    """
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code in (307, 302)
+    assert response.headers["location"] == "/ui"
+
+
+def test_following_the_root_redirect_reaches_the_upload_page(client: TestClient) -> None:
+    """A redirect to a route that had itself broken would satisfy the test above."""
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Convert" in response.text
+
+
 def test_health_reports_queue_depth(client: TestClient) -> None:
     client.post("/jobs", files=[upload("a.pdf", f01_born_digital().data)])
     body = client.get("/health").json()

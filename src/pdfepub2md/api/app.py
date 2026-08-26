@@ -26,7 +26,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from pdfepub2md import APPLICATION
 from pdfepub2md.api.intake import BundleTooLarge, Intake, Upload
@@ -207,6 +207,15 @@ def create_app(data_dir: Path = Path("data")) -> FastAPI:
     from pdfepub2md.ui import router as ui_router
 
     app.include_router(ui_router)
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        """The UI is the product surface, and `/` is where people look for it.
+
+        Kept out of the OpenAPI document: this is a convenience for whoever typed the host
+        into a browser, not part of the API surface INTERFACES.md pins.
+        """
+        return RedirectResponse(ui_router.prefix)
 
     @app.get("/health")
     async def health(services: Deps):  # type: ignore[no-untyped-def]
