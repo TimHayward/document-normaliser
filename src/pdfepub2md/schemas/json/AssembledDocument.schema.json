@@ -1,0 +1,102 @@
+{
+  "$defs": {
+    "FrontMatter": {
+      "additionalProperties": false,
+      "description": "\u00a75 and OUTPUT_CONTRACT.md \u00a711. Minimal by design: it is loaded into context\nwith the document, so anything beyond identification belongs in the sidecar.",
+      "properties": {
+        "generator": {
+          "title": "Generator",
+          "type": "string"
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pages"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "source",
+        "sha256",
+        "generator"
+      ],
+      "title": "FrontMatter",
+      "type": "object"
+    },
+    "StructuralEntry": {
+      "additionalProperties": false,
+      "description": "A heading with the nearest preceding anchor, for the sidecar's structural map.",
+      "properties": {
+        "anchor": {
+          "title": "Anchor",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "text",
+        "anchor"
+      ],
+      "title": "StructuralEntry",
+      "type": "object"
+    }
+  },
+  "$id": "AssembledDocument",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a75. The full Markdown plus the structural map, before Emit writes it out.",
+  "properties": {
+    "front_matter": {
+      "$ref": "#/$defs/FrontMatter"
+    },
+    "markdown": {
+      "title": "Markdown",
+      "type": "string"
+    },
+    "structural_map": {
+      "items": {
+        "$ref": "#/$defs/StructuralEntry"
+      },
+      "title": "Structural Map",
+      "type": "array"
+    }
+  },
+  "required": [
+    "markdown",
+    "front_matter",
+    "structural_map"
+  ],
+  "title": "AssembledDocument",
+  "type": "object"
+}

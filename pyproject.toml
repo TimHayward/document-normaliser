@@ -1,0 +1,65 @@
+[project]
+name = "pdfepub2md"
+version = "0.1.0"
+description = "Convert PDF and EPUB into Markdown optimised for AI model consumption"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "fastapi>=0.141.1",
+    "jinja2>=3.1.6",
+    "pydantic>=2.9",
+    "pymupdf>=1.24",
+    "python-multipart>=0.0.32",
+    "typer>=0.12",
+    "uvicorn[standard]>=0.52.4",
+]
+
+[project.optional-dependencies]
+# The vision path only. Kept optional so a zero-egress deployment (ARCHITECTURE.md §8)
+# need not install an API SDK it will never call.
+vision = ["anthropic>=0.40"]
+
+[project.scripts]
+pdfepub2md = "pdfepub2md.cli:app"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pillow>=12.3.0",
+    "pytest>=8.3",
+    "reportlab>=5.0.1",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pdfepub2md"]
+# The vendored SCOWL wordlist and its licence notice. en.COPYRIGHT is not optional:
+# SCOWL's UKACD component requires its notice be reproduced verbatim (RISKS.md R8).
+artifacts = ["src/pdfepub2md/assets/wordlists/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+    "slow: real-OCR integration tests; minutes rather than seconds",
+    "live: needs real API access; skipped without --live",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"fitz".msg = "PyMuPDF may only be imported in pdf/pymupdf_reader.py (RISKS.md R1 seam)."
+"pymupdf".msg = "PyMuPDF may only be imported in pdf/pymupdf_reader.py (RISKS.md R1 seam)."
+
+[tool.ruff.lint.per-file-ignores]
+"src/pdfepub2md/pdf/pymupdf_reader.py" = ["TID251"]

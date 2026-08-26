@@ -1,0 +1,39 @@
+{
+  "$id": "PageSignals",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a73. The four signals PageRoute decides on, computed by PdfInventory.",
+  "properties": {
+    "chars": {
+      "minimum": 0,
+      "title": "Chars",
+      "type": "integer"
+    },
+    "image_coverage": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Image Coverage",
+      "type": "number"
+    },
+    "lexicon_hit_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Lexicon Hit Rate",
+      "type": "number"
+    },
+    "replacement_ratio": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Replacement Ratio",
+      "type": "number"
+    }
+  },
+  "required": [
+    "chars",
+    "replacement_ratio",
+    "lexicon_hit_rate",
+    "image_coverage"
+  ],
+  "title": "PageSignals",
+  "type": "object"
+}

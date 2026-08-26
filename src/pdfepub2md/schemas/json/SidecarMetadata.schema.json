@@ -1,0 +1,499 @@
+{
+  "$defs": {
+    "FabricationSignals": {
+      "additionalProperties": false,
+      "description": "PIPELINE.md \u00a76. Computed on the vision route only; the basis of decision D3.\n\n``length_ratio`` is null when the OCR word count is zero \u2014 the ratio is undefined\nthere, and recording null keeps the \"no invented figures\" rule intact rather than\nsubstituting a sentinel that later maths would treat as real.",
+      "properties": {
+        "illegible_marks": {
+          "minimum": 0,
+          "title": "Illegible Marks",
+          "type": "integer"
+        },
+        "length_ratio": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Length Ratio"
+        },
+        "ocr_vision_agreement": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ocr Vision Agreement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ocr_vision_agreement",
+        "length_ratio",
+        "illegible_marks"
+      ],
+      "title": "FabricationSignals",
+      "type": "object"
+    },
+    "ItemEntry": {
+      "additionalProperties": false,
+      "description": "One EPUB spine item. No confidence machinery: EPUB text is authoritative\n(PIPELINE.md \u00a77), so the only statuses are ``ok`` and ``failed``.",
+      "properties": {
+        "failure_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReasonCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "href": {
+          "title": "Href",
+          "type": "string"
+        },
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "href",
+        "status"
+      ],
+      "title": "ItemEntry",
+      "type": "object"
+    },
+    "ModelVersions": {
+      "additionalProperties": false,
+      "description": "Required whenever the vision route was used. ``prompt_version`` pins the fixed,\nversioned prompt protocol of PIPELINE.md \u00a76 so a transcription can be re-read\nagainst the instructions that produced it.",
+      "properties": {
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "vision_model": {
+          "title": "Vision Model",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vision_model",
+        "prompt_version"
+      ],
+      "title": "ModelVersions",
+      "type": "object"
+    },
+    "PageEntry": {
+      "additionalProperties": false,
+      "description": "One physical PDF page. ``route`` is the *final* route: ``vision`` implies the\npage began as ``ocr`` and escalated.",
+      "properties": {
+        "fabrication": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FabricationSignals"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "failure_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReasonCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ocr_confidence": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Confidence"
+        },
+        "ocr_low_frac": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Low Frac"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "route": {
+          "$ref": "#/$defs/Route"
+        },
+        "signals": {
+          "$ref": "#/$defs/PageSignals"
+        },
+        "status": {
+          "$ref": "#/$defs/PageStatus"
+        }
+      },
+      "required": [
+        "page",
+        "route",
+        "status",
+        "signals"
+      ],
+      "title": "PageEntry",
+      "type": "object"
+    },
+    "PageSignals": {
+      "additionalProperties": false,
+      "description": "\u00a73. The four signals PageRoute decides on, computed by PdfInventory.",
+      "properties": {
+        "chars": {
+          "minimum": 0,
+          "title": "Chars",
+          "type": "integer"
+        },
+        "image_coverage": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Image Coverage",
+          "type": "number"
+        },
+        "lexicon_hit_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Lexicon Hit Rate",
+          "type": "number"
+        },
+        "replacement_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Replacement Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "chars",
+        "replacement_ratio",
+        "lexicon_hit_rate",
+        "image_coverage"
+      ],
+      "title": "PageSignals",
+      "type": "object"
+    },
+    "PageStatus": {
+      "enum": [
+        "ok",
+        "low_confidence",
+        "suspect",
+        "failed"
+      ],
+      "title": "PageStatus",
+      "type": "string"
+    },
+    "ReasonCode": {
+      "enum": [
+        "limit_exceeded",
+        "type_sniff_failed",
+        "drm_protected",
+        "encrypted_no_password",
+        "pdf_parse_error",
+        "epub_parse_error",
+        "text_extract_error",
+        "vision_failed",
+        "vision_refused",
+        "vision_disabled",
+        "assemble_error",
+        "worker_lost",
+        "archive_bomb"
+      ],
+      "title": "ReasonCode",
+      "type": "string"
+    },
+    "Route": {
+      "enum": [
+        "text_layer",
+        "ocr",
+        "vision"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "StructuralEntry": {
+      "additionalProperties": false,
+      "description": "A heading with the nearest preceding anchor, for the sidecar's structural map.",
+      "properties": {
+        "anchor": {
+          "title": "Anchor",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "text",
+        "anchor"
+      ],
+      "title": "StructuralEntry",
+      "type": "object"
+    },
+    "ToolVersions": {
+      "additionalProperties": false,
+      "description": "\"Exact versions used; keys absent for tools not invoked\" \u2014 hence only\n``application`` is required: it is the one tool always invoked.",
+      "properties": {
+        "application": {
+          "title": "Application",
+          "type": "string"
+        },
+        "bs4": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bs4"
+        },
+        "pymupdf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pymupdf"
+        },
+        "tesseract": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tesseract"
+        }
+      },
+      "required": [
+        "application"
+      ],
+      "title": "ToolVersions",
+      "type": "object"
+    }
+  },
+  "$id": "SidecarMetadata",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The complete sidecar. Written per PIPELINE.md \u00a710: on ``sidecar: always``, or\nautomatically whenever any page is not ``ok`` or any page failed.",
+  "properties": {
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "format": {
+      "enum": [
+        "pdf",
+        "epub"
+      ],
+      "title": "Format",
+      "type": "string"
+    },
+    "items": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/ItemEntry"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Items"
+    },
+    "job_id": {
+      "format": "uuid",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "model_versions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModelVersions"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "output_filename": {
+      "title": "Output Filename",
+      "type": "string"
+    },
+    "page_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page Count"
+    },
+    "pages": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/PageEntry"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pages"
+    },
+    "schema_version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_filename": {
+      "title": "Source Filename",
+      "type": "string"
+    },
+    "source_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Source Sha256",
+      "type": "string"
+    },
+    "spine_item_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Spine Item Count"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "structural_map": {
+      "items": {
+        "$ref": "#/$defs/StructuralEntry"
+      },
+      "title": "Structural Map",
+      "type": "array"
+    },
+    "token_count": {
+      "minimum": 0,
+      "title": "Token Count",
+      "type": "integer"
+    },
+    "token_count_method": {
+      "enum": [
+        "anthropic_count_tokens",
+        "bytes/4"
+      ],
+      "title": "Token Count Method",
+      "type": "string"
+    },
+    "tool_versions": {
+      "$ref": "#/$defs/ToolVersions"
+    },
+    "warnings": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Warnings"
+    }
+  },
+  "required": [
+    "schema_version",
+    "source_filename",
+    "source_sha256",
+    "format",
+    "output_filename",
+    "job_id",
+    "started_at",
+    "completed_at",
+    "tool_versions",
+    "token_count",
+    "token_count_method",
+    "structural_map"
+  ],
+  "title": "SidecarMetadata",
+  "type": "object"
+}

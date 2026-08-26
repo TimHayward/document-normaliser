@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ application }}{% endblock %}</title>
+<style>
+  :root {
+    --bg: #fbfbfa; --fg: #1a1a18; --muted: #6b6b63; --line: #e0e0d8;
+    --ok: #2d6a4f; --warn: #9a6700; --bad: #a33; --card: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16161a; --fg: #e8e8e3; --muted: #9a9a92; --line: #2e2e34;
+      --ok: #6fbf95; --warn: #d9a441; --bad: #e06c6c; --card: #1e1e24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem 1rem; background: var(--bg); color: var(--fg);
+         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 60rem; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.05rem; margin: 2rem 0 .75rem; }
+  .sub { color: var(--muted); margin: 0 0 2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+          padding: 1.25rem; margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transform: uppercase;
+       letter-spacing: .04em; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: .12rem .5rem; border-radius: 999px;
+           font-size: .78rem; font-weight: 600; border: 1px solid currentColor; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  .muted { color: var(--muted); }
+  .reason { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+  label { display: block; margin: .6rem 0; }
+  input[type=file] { width: 100%; }
+  button { font: inherit; font-weight: 600; padding: .5rem 1rem; border-radius: 7px;
+           border: 1px solid var(--line); background: var(--fg); color: var(--bg);
+           cursor: pointer; }
+  a { color: inherit; }
+  .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+           gap: .25rem 1.5rem; margin: .5rem 0 1rem; }
+  .flags label { display: flex; gap: .5rem; align-items: baseline; margin: .3rem 0; }
+  .hint { color: var(--muted); font-size: .82rem; margin: .1rem 0 0 1.6rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1><a href="/ui" style="text-decoration:none">{{ application }}</a></h1>
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

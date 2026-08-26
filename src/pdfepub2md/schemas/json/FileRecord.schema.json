@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "FileState": {
+      "enum": [
+        "QUEUED",
+        "PROCESSING",
+        "SUCCEEDED",
+        "FAILED",
+        "REJECTED"
+      ],
+      "title": "FileState",
+      "type": "string"
+    },
+    "ReasonCode": {
+      "enum": [
+        "limit_exceeded",
+        "type_sniff_failed",
+        "drm_protected",
+        "encrypted_no_password",
+        "pdf_parse_error",
+        "epub_parse_error",
+        "text_extract_error",
+        "vision_failed",
+        "vision_refused",
+        "vision_disabled",
+        "assemble_error",
+        "worker_lost",
+        "archive_bomb"
+      ],
+      "title": "ReasonCode",
+      "type": "string"
+    },
+    "SourceFormat": {
+      "description": "``FileRecord.format`` (INTERFACES.md \u00a72). ``unknown`` survives a failed sniff.",
+      "enum": [
+        "pdf",
+        "epub",
+        "unknown"
+      ],
+      "title": "SourceFormat",
+      "type": "string"
+    }
+  },
+  "$id": "FileRecord",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a72. One per file in a bundle. ``reason`` is set on FAILED and REJECTED.",
+  "properties": {
+    "completed_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Completed At"
+    },
+    "file_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "File Sha256",
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/SourceFormat"
+    },
+    "original_filename": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Original Filename",
+      "type": "string"
+    },
+    "output_filename": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Filename"
+    },
+    "password_supplied": {
+      "default": false,
+      "title": "Password Supplied",
+      "type": "boolean"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReasonCode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "size_bytes": {
+      "minimum": 1,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "started_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Started At"
+    },
+    "state": {
+      "$ref": "#/$defs/FileState"
+    }
+  },
+  "required": [
+    "file_sha256",
+    "original_filename",
+    "size_bytes",
+    "format",
+    "state"
+  ],
+  "title": "FileRecord",
+  "type": "object"
+}

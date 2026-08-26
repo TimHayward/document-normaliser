@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "PageSignals": {
+      "additionalProperties": false,
+      "description": "\u00a73. The four signals PageRoute decides on, computed by PdfInventory.",
+      "properties": {
+        "chars": {
+          "minimum": 0,
+          "title": "Chars",
+          "type": "integer"
+        },
+        "image_coverage": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Image Coverage",
+          "type": "number"
+        },
+        "lexicon_hit_rate": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Lexicon Hit Rate",
+          "type": "number"
+        },
+        "replacement_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Replacement Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "chars",
+        "replacement_ratio",
+        "lexicon_hit_rate",
+        "image_coverage"
+      ],
+      "title": "PageSignals",
+      "type": "object"
+    },
+    "RouteChoice": {
+      "description": "The routes PageRoute may select.\n\nNarrower than :class:`Route` by design. ``RouteDecision.route`` in\nINTERFACES.md \u00a73 admits only ``text_layer`` and ``ocr``: the vision route is\nreachable *only* by escalation out of the OCR stage (PIPELINE.md \u00a75), never by\nrouting. RISKS.md R4 leans on that as a structural cap on vision cost, so the\nnarrowing is a safety property rather than an accident of transcription.",
+      "enum": [
+        "text_layer",
+        "ocr"
+      ],
+      "title": "RouteChoice",
+      "type": "string"
+    }
+  },
+  "$id": "RouteDecision",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a73. ``rule_fired`` records which of the five PIPELINE.md \u00a73 rules selected the route.\n\nRecording it is what makes the TEST_STRATEGY.md \u00a74 sweep replayable offline:\nthe sidecar carries every input to the decision plus the decision taken.",
+  "properties": {
+    "page": {
+      "minimum": 1,
+      "title": "Page",
+      "type": "integer"
+    },
+    "route": {
+      "$ref": "#/$defs/RouteChoice"
+    },
+    "rule_fired": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Rule Fired",
+      "type": "integer"
+    },
+    "signals": {
+      "$ref": "#/$defs/PageSignals"
+    }
+  },
+  "required": [
+    "page",
+    "route",
+    "signals",
+    "rule_fired"
+  ],
+  "title": "RouteDecision",
+  "type": "object"
+}

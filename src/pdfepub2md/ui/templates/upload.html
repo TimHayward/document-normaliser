@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="sub">Convert PDF and EPUB into Markdown optimised for AI model consumption.</p>
+
+<form class="card" action="/ui/jobs" method="post" enctype="multipart/form-data">
+  <label>
+    <strong>Files</strong>
+    <input type="file" name="files" multiple required>
+  </label>
+  <p class="hint">Up to {{ max_files }} files per bundle. A file that is refused does not
+     fail the rest of the bundle.</p>
+
+  <h2>Job flags</h2>
+  <div class="flags">
+    <div>
+      <label><input type="checkbox" name="allow_vision" value="true" checked> Allow vision</label>
+      <p class="hint">The only step that sends data off this host. Unchecked, pages that
+         would escalate fail with <code>vision_disabled</code> instead.</p>
+    </div>
+    <div>
+      <label><input type="checkbox" name="strict" value="true"> Strict</label>
+      <p class="hint">Fail pages flagged <code>suspect</code> rather than including them
+         with a warning.</p>
+    </div>
+    <div>
+      <label><input type="checkbox" name="double_pass" value="true"> Double pass</label>
+      <p class="hint">A second independent transcription of each escalated page. Doubles
+         the cost of those pages.</p>
+    </div>
+    <div>
+      <label>
+        <input type="checkbox" name="sidecar_always" value="true"> Always write a sidecar
+      </label>
+      <p class="hint">Otherwise one is written only when something degraded — its absence
+         means nothing went wrong.</p>
+    </div>
+  </div>
+
+  <button type="submit">Convert</button>
+</form>
+
+{% if jobs %}
+<h2>Recent jobs</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>Job</th><th>State</th><th>Files</th></tr></thead>
+    <tbody>
+    {% for job in jobs %}
+      <tr>
+        <td><a href="/ui/jobs/{{ job.job_id }}"><code>{{ job.job_id.hex[:8] }}</code></a></td>
+        <td><span class="badge {{ job.css }}">{{ job.state.value }}</span></td>
+        <td class="num">{{ job.file_count }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Job {{ manifest.job_id.hex[:8] }} — {{ application }}{% endblock %}
+{% block body %}
+<p class="sub">
+  Job <code>{{ manifest.job_id }}</code> —
+  <span class="badge {{ job_css }}">{{ manifest.state.value }}</span>
+  {% if not terminal %}<span class="muted">· refreshing every 2s</span>{% endif %}
+</p>
+
+{% if not terminal %}<meta http-equiv="refresh" content="2">{% endif %}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>File</th><th>State</th><th>Detail</th><th>Output</th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.record.original_filename }}<br>
+            <span class="muted reason">{{ row.record.format.value }},
+            {{ '{:,}'.format(row.record.size_bytes) }} bytes</span></td>
+        <td><span class="badge {{ row.css }}">{{ row.record.state.value }}</span></td>
+        <td>
+          {% if row.record.reason %}
+            <span class="reason bad">{{ row.record.reason.value }}</span><br>
+            <span class="muted">{{ row.explanation }}</span>
+          {% elif row.pages %}
+            {% for page in row.pages %}<span class="badge {{ page.css }}"
+              title="page {{ page.number }}: {{ page.status }}">{{ page.number }}</span>
+            {% endfor %}
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if row.downloadable %}
+            <a href="/jobs/{{ manifest.job_id }}/files/{{ row.record.file_sha256 }}/output">Markdown</a>
+            {% if row.has_sidecar %}
+              · <a href="/jobs/{{ manifest.job_id }}/files/{{ row.record.file_sha256 }}/output?sidecar=true">sidecar</a>
+            {% endif %}
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Flags</h2>
+<div class="card">
+  <table>
+    <tbody>
+      <tr><th>allow_vision</th><td>{{ manifest.flags.allow_vision }}</td></tr>
+      <tr><th>strict</th><td>{{ manifest.flags.strict }}</td></tr>
+      <tr><th>double_pass</th><td>{{ manifest.flags.double_pass }}</td></tr>
+      <tr><th>sidecar</th><td>{{ manifest.flags.sidecar }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Events</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>At</th><th>Event</th><th>Detail</th></tr></thead>
+    <tbody>
+    {% for event in events %}
+      <tr>
+        <td class="muted num">{{ event.at }}</td>
+        <td><code>{{ event.kind }}</code></td>
+        <td class="reason muted">{{ event.detail }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

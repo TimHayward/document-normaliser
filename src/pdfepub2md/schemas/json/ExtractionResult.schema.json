@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "FabricationSignals": {
+      "additionalProperties": false,
+      "description": "PIPELINE.md \u00a76. Computed on the vision route only; the basis of decision D3.\n\n``length_ratio`` is null when the OCR word count is zero \u2014 the ratio is undefined\nthere, and recording null keeps the \"no invented figures\" rule intact rather than\nsubstituting a sentinel that later maths would treat as real.",
+      "properties": {
+        "illegible_marks": {
+          "minimum": 0,
+          "title": "Illegible Marks",
+          "type": "integer"
+        },
+        "length_ratio": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Length Ratio"
+        },
+        "ocr_vision_agreement": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Ocr Vision Agreement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ocr_vision_agreement",
+        "length_ratio",
+        "illegible_marks"
+      ],
+      "title": "FabricationSignals",
+      "type": "object"
+    },
+    "HeadingEvent": {
+      "additionalProperties": false,
+      "description": "A heading detected by an extractor, before Assemble normalises the hierarchy.",
+      "properties": {
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "text"
+      ],
+      "title": "HeadingEvent",
+      "type": "object"
+    },
+    "ItemUnit": {
+      "additionalProperties": false,
+      "description": "Unit of work for an EPUB: one spine item.",
+      "properties": {
+        "href": {
+          "title": "Href",
+          "type": "string"
+        },
+        "item_id": {
+          "title": "Item Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_id",
+        "href"
+      ],
+      "title": "ItemUnit",
+      "type": "object"
+    },
+    "PageStatus": {
+      "enum": [
+        "ok",
+        "low_confidence",
+        "suspect",
+        "failed"
+      ],
+      "title": "PageStatus",
+      "type": "string"
+    },
+    "PageUnit": {
+      "additionalProperties": false,
+      "description": "Unit of work for a PDF: one physical page.",
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "title": "PageUnit",
+      "type": "object"
+    },
+    "ReasonCode": {
+      "enum": [
+        "limit_exceeded",
+        "type_sniff_failed",
+        "drm_protected",
+        "encrypted_no_password",
+        "pdf_parse_error",
+        "epub_parse_error",
+        "text_extract_error",
+        "vision_failed",
+        "vision_refused",
+        "vision_disabled",
+        "assemble_error",
+        "worker_lost",
+        "archive_bomb"
+      ],
+      "title": "ReasonCode",
+      "type": "string"
+    },
+    "Route": {
+      "enum": [
+        "text_layer",
+        "ocr",
+        "vision"
+      ],
+      "title": "Route",
+      "type": "string"
+    }
+  },
+  "$id": "ExtractionResult",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a74. One per page (PDF) or spine item (EPUB).\n\n``markdown_fragment`` MUST already conform to the OUTPUT_CONTRACT.md rules for its\ncontent, and MUST NOT carry the unit anchor: \u00a74 gives anchor formatting a single\nowner in Assemble. :func:`pdfepub2md.contract.validator.check_fragment` enforces this.",
+  "properties": {
+    "fabrication": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FabricationSignals"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "failure_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReasonCode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "heading_events": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/HeadingEvent"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Heading Events"
+    },
+    "markdown_fragment": {
+      "title": "Markdown Fragment",
+      "type": "string"
+    },
+    "ocr_confidence": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ocr Confidence"
+    },
+    "ocr_low_frac": {
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ocr Low Frac"
+    },
+    "route": {
+      "$ref": "#/$defs/Route"
+    },
+    "status": {
+      "$ref": "#/$defs/PageStatus"
+    },
+    "unit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PageUnit"
+        },
+        {
+          "$ref": "#/$defs/ItemUnit"
+        }
+      ],
+      "title": "Unit"
+    }
+  },
+  "required": [
+    "unit",
+    "route",
+    "status",
+    "markdown_fragment"
+  ],
+  "title": "ExtractionResult",
+  "type": "object"
+}

@@ -1,0 +1,86 @@
+{
+  "note": "Measured, never asserted (TEST_STRATEGY.md \u00a73). Recorded with allow_vision=false, so escalating pages are FAILED vision_disabled and the agreement distribution is empty until vision cassettes are recorded. Re-establish with scripts/baseline.py --update after any Tesseract or PyMuPDF change (\u00a74's recalibration trigger).",
+  "tolerances": {
+    "word_error_rate": 0.1,
+    "token_count": 0.05
+  },
+  "fixtures": {
+    "F06": {
+      "fixture": "F06",
+      "word_error_rate": 0.073427,
+      "statuses": [
+        "ok",
+        "ok"
+      ],
+      "agreements": [],
+      "token_count": 486,
+      "token_count_method": "bytes/4",
+      "tool_versions": {
+        "pymupdf": "1.28.2",
+        "tesseract": "tesseract 5.5.3.20260724"
+      }
+    },
+    "F07": {
+      "fixture": "F07",
+      "word_error_rate": 1.0,
+      "statuses": [
+        "failed",
+        "failed"
+      ],
+      "agreements": [],
+      "token_count": 77,
+      "token_count_method": "bytes/4",
+      "tool_versions": {
+        "pymupdf": "1.28.2",
+        "tesseract": "tesseract 5.5.3.20260724"
+      }
+    },
+    "F08": {
+      "fixture": "F08",
+      "word_error_rate": 0.058411,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ],
+      "agreements": [],
+      "token_count": 716,
+      "token_count_method": "bytes/4",
+      "tool_versions": {
+        "pymupdf": "1.28.2",
+        "tesseract": "tesseract 5.5.3.20260724"
+      }
+    },
+    "F09": {
+      "fixture": "F09",
+      "word_error_rate": 0.289474,
+      "statuses": [
+        "ok",
+        "ok",
+        "ok",
+        "failed"
+      ],
+      "agreements": [],
+      "token_count": 729,
+      "token_count_method": "bytes/4",
+      "tool_versions": {
+        "pymupdf": "1.28.2",
+        "tesseract": "tesseract 5.5.3.20260724"
+      }
+    },
+    "F10b-scan": {
+      "fixture": "F10b-scan",
+      "word_error_rate": 0.232394,
+      "statuses": [
+        "ok"
+      ],
+      "agreements": [],
+      "token_count": 272,
+      "token_count_method": "bytes/4",
+      "tool_versions": {
+        "pymupdf": "1.28.2",
+        "tesseract": "tesseract 5.5.3.20260724"
+      }
+    }
+  }
+}

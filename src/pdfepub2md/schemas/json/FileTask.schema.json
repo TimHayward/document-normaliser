@@ -1,0 +1,31 @@
+{
+  "$id": "FileTask",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "\u00a78. Queue message, at-least-once delivery assumed.\n\n``attempt`` caps at 2 because ARCHITECTURE.md \u00a79 returns a lost file to QUEUED at\nmost once; a second lapse is FAILED ``worker_lost``, not a third attempt.",
+  "properties": {
+    "attempt": {
+      "maximum": 2,
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "file_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "File Sha256",
+      "type": "string"
+    },
+    "job_id": {
+      "format": "uuid",
+      "title": "Job Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "file_sha256",
+    "attempt"
+  ],
+  "title": "FileTask",
+  "type": "object"
+}
